@@ -56,7 +56,7 @@ npm install
 npm run dev
 ```
 
-Default admin: `admin@maxsteel.com` / `ChangeMe!MaxSteel2024`
+
 
 ### Production database (PostgreSQL + Docker)
 
