@@ -1,0 +1,21 @@
+{
+  "name": "maxsteel-industrial-precision",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend/maxsteel-cms\"",
+    "dev:api": "npm run dev --prefix backend",
+    "dev:web": "npm run dev --prefix frontend/maxsteel-cms",
+    "build": "npm run build --prefix backend && npm run build --prefix frontend/maxsteel-cms",
+    "test": "npm test --prefix backend && npm test --prefix frontend/maxsteel-cms",
+    "db:migrate": "npm run db:migrate --prefix backend",
+    "db:seed": "npm run db:seed --prefix backend",
+    "setup": "npm run setup:db",
+    "setup:db": "docker compose up postgres -d && npm run db:migrate && npm run db:seed --prefix backend && npm run db:reset-admin --prefix backend",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

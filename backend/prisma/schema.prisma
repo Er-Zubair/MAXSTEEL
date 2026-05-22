@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum InquiryStatus {
+  new
+  in_progress
+  resolved
+}
+
+enum QuoteStatus {
+  pending
+  sent
+  accepted
+  rejected
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(ADMIN)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  refreshTokens RefreshToken[]
+
+  @@index([email])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  name           String
+  category       String
+  image          String   @default("")
+  description    String
+  specs          String[]
+  moq            Int      @default(1)
+  leadTimeWeeks  Int      @default(4)
+  inStock        Boolean  @default(true)
+  featured       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([category])
+  @@index([featured])
+  @@index([inStock])
+}
+
+model Inquiry {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  industry  String?
+  message   String
+  productId String?
+  status    InquiryStatus @default(new)
+  createdAt DateTime      @default(now())
+
+  @@index([status])
+  @@index([email])
+  @@index([createdAt])
+}
+
+model Quote {
+  id            String      @id @default(cuid())
+  name          String
+  email         String
+  phone         String
+  company       String
+  industry      String
+  totalEstimate String?
+  status        QuoteStatus @default(pending)
+  notes         String?
+  createdAt     DateTime    @default(now())
+  items         QuoteItem[]
+
+  @@index([status])
+  @@index([email])
+  @@index([createdAt])
+}
+
+model QuoteItem {
+  id        String @id @default(cuid())
+  quoteId   String
+  quote     Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  productId String
+  quantity  Int
+
+  @@index([quoteId])
+}
